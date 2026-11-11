@@ -33,7 +33,7 @@ export class WorkspaceExportService {
     const isAvailable = await Sharing.isAvailableAsync();
     if (isAvailable) {
       await Sharing.shareAsync(uri, {
-        UTI: '.pdf',
+        UTI: 'com.adobe.pdf',
         mimeType: 'application/pdf',
         dialogTitle: `Share ${project.title} PDF`,
       });

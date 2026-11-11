@@ -484,7 +484,7 @@ export class FinanceExportService {
       const isAvailable = await Sharing.isAvailableAsync();
       if (isAvailable) {
         await Sharing.shareAsync(uri, {
-          UTI: '.pdf',
+          UTI: 'com.adobe.pdf',
           mimeType: 'application/pdf',
           dialogTitle: `Share ${title} PDF`,
         });
@@ -503,9 +503,34 @@ export class FinanceExportService {
   }
 
   /**
-   * Native CSV export using Share API.
+   * Native CSV export using FileSystem and expo-sharing with iOS/Android compatible MIME/UTI.
    */
   static async exportCsvAndShare(csvContent: string, title: string): Promise<void> {
+    try {
+      const FileSystem = await import('expo-file-system/legacy');
+      const Sharing = await import('expo-sharing');
+
+      const sanitizedTitle = (title || 'report').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const filename = `${sanitizedTitle}_${Date.now()}.csv`;
+      const fileUri = `${FileSystem.cacheDirectory}${filename}`;
+
+      await FileSystem.writeAsStringAsync(fileUri, csvContent, {
+        encoding: FileSystem.EncodingType.UTF8,
+      });
+
+      const isAvailable = await Sharing.isAvailableAsync();
+      if (isAvailable) {
+        await Sharing.shareAsync(fileUri, {
+          mimeType: 'text/csv',
+          UTI: 'public.comma-separated-values-text',
+          dialogTitle: `Share ${title} CSV`,
+        });
+        return;
+      }
+    } catch (fsError) {
+      console.warn('[FinanceExportService] File-based CSV share fallback:', fsError);
+    }
+
     try {
       const { Share } = await import('react-native');
       await Share.share({

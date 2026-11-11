@@ -7,6 +7,11 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "smartcalc",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
     "platforms": [
       "ios",
       "android"
@@ -16,9 +21,60 @@
       "bundleIdentifier": "com.tenzed.smartcalcapp",
       "googleServicesFile": "./GoogleService-Info.plist",
       "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
         "NSUserTrackingUsageDescription": "Smart Calculator uses this data to deliver personalized ads that keep the app free.",
-        "NSCameraUsageDescription": "Smart Calculator needs camera access to scan and solve physical math problems.",
-        "NSPhotoLibraryUsageDescription": "Smart Calculator needs photo library access so you can select and solve math problems from your saved images."
+        "NSCameraUsageDescription": "Smart Calculator needs camera access to scan and solve physical math problems and capture receipt attachments for your records.",
+        "NSPhotoLibraryUsageDescription": "Smart Calculator needs photo library access so you can select and solve math problems from your saved images and attach receipts to your expense records."
+      },
+      "privacyManifests": {
+        "NSPrivacyTracking": true,
+        "NSPrivacyTrackingDomains": [],
+        "NSPrivacyCollectedDataTypes": [
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeDeviceID",
+            "NSPrivacyCollectedDataTypeLinked": false,
+            "NSPrivacyCollectedDataTypeTracking": true,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeThirdPartyAdvertising",
+              "NSPrivacyCollectedDataTypePurposeAnalytics"
+            ]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeProductInteraction",
+            "NSPrivacyCollectedDataTypeLinked": false,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": [
+              "NSPrivacyCollectedDataTypePurposeAnalytics"
+            ]
+          }
+        ],
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "CA92.1"
+            ]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "C617.1",
+              "0A2A.1"
+            ]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryDiskSpace",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "E174.1"
+            ]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategorySystemBootTime",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "35F9.1"
+            ]
+          }
+        ]
       }
     },
     "android": {
@@ -50,11 +106,16 @@
     "plugins": [
       "expo-router",
       "expo-sqlite",
+      "expo-notifications",
+      "expo-tracking-transparency",
       [
         "expo-build-properties",
         {
           "android": {
             "usesCleartextTraffic": true
+          },
+          "ios": {
+            "deploymentTarget": "16.4"
           }
         }
       ],
@@ -68,7 +129,8 @@
         {
           "androidSdk": "classic",
           "androidAppId": "ca-app-pub-2857481165308245~7349268676",
-          "iosAppId": "ca-app-pub-2857481165308245~7496250513"
+          "iosAppId": "ca-app-pub-2857481165308245~7496250513",
+          "userTrackingUsageDescription": "Smart Calculator uses this data to deliver personalized ads that keep the app free."
         }
       ],
       "expo-sharing"

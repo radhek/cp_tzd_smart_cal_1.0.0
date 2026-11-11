@@ -14,7 +14,8 @@ import {
   adUnits, 
   CALCS_BEFORE_INTERSTITIAL, 
   INTERSTITIAL_COOLDOWN_MS, 
-  INTERSTITIAL_RETRY_DELAYS_MS 
+  INTERSTITIAL_RETRY_DELAYS_MS,
+  validateAdConfiguration
 } from './adConfig';
 
 class AdsService {
@@ -71,6 +72,9 @@ class AdsService {
     if (!ADS_ENABLED) return;
     if (Platform.OS !== 'android' && Platform.OS !== 'ios') return;
     if (this.isInitialized) return;
+
+    // Validate platform-specific production ad configuration early
+    validateAdConfiguration();
 
     try {
       if (ADS_TEST_MODE) {

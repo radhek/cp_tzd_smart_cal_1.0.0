@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import { View, StyleSheet, StyleProp, ViewStyle, Platform } from 'react-native';
 import { BannerAd, BannerAdSize } from 'react-native-google-mobile-ads';
 import { ADS_ENABLED, BannerPlacement, getBannerUnitId } from './adConfig';
 import { adsService } from './AdsService';
@@ -26,6 +26,9 @@ export function GlobalBannerAd({ placement = 'calculator', style }: GlobalBanner
 
   // If ads are disabled, unit ID is unconfigured/empty, consent/SDK is not ready, or load failed, render nothing
   if (!ADS_ENABLED || !unitId || !isReady || hasFailed) {
+    if (ADS_ENABLED && !unitId) {
+      console.warn(`[Ads] Banner (${placement}) has no unit ID configured on ${Platform.OS}. Banner will not render.`);
+    }
     return null;
   }
 
