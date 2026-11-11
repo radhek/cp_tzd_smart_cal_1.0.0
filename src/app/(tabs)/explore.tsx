@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../theme/useAppTheme';
 import { getAllCalculators, CalculatorEntry } from '../../calculators/registry';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { Search, X, ChevronRight } from 'lucide-react-native';
+import { Search, X, ChevronRight, Sparkles, FolderKanban } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CategoryIcon, getCategoryColor } from '../../components/common/CategoryIcon';
 import { HeaderIconBadge } from '../../components/common/HeaderIconBadge';
@@ -168,13 +168,68 @@ export default function ExploreScreen() {
       {/* Explore Banner Ad */}
       <GlobalBannerAd placement="explore" style={{ marginVertical: 8 }} />
 
+      {/* Smart Suite Shortcuts in Explore */}
+      <View style={styles.exploreToolsRow}>
+        <TouchableOpacity
+          activeOpacity={0.8}
+          style={[
+            styles.exploreToolChip,
+            {
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+              ...shadows.sm,
+            }
+          ]}
+          onPress={() => router.push('/ai-calculator' as any)}
+        >
+          <View style={[styles.exploreToolIcon, { backgroundColor: `${colors.accent}18` }]}>
+            <Sparkles size={16} color={colors.accent} />
+          </View>
+          <View style={styles.exploreToolTextWrap}>
+            <Text style={[styles.exploreToolTitle, { color: colors.text, fontFamily: typography.fontFamily.bold }]}>
+              {t('aiCalculator.title', 'AI Smart Calc')}
+            </Text>
+            <Text numberOfLines={1} style={[styles.exploreToolSubtitle, { color: colors.textSecondary, fontFamily: typography.fontFamily.regular }]}>
+              {t('aiCalculator.subtitle', 'Local NLP Assistant')}
+            </Text>
+          </View>
+          <ChevronRight size={14} color={colors.textDisabled} />
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          activeOpacity={0.8}
+          style={[
+            styles.exploreToolChip,
+            {
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+              ...shadows.sm,
+            }
+          ]}
+          onPress={() => router.push('/workspace' as any)}
+        >
+          <View style={[styles.exploreToolIcon, { backgroundColor: `${colors.primaryLight}18` }]}>
+            <FolderKanban size={16} color={colors.primaryLight} />
+          </View>
+          <View style={styles.exploreToolTextWrap}>
+            <Text style={[styles.exploreToolTitle, { color: colors.text, fontFamily: typography.fontFamily.bold }]}>
+              {t('workspace.title', 'Workspace')}
+            </Text>
+            <Text numberOfLines={1} style={[styles.exploreToolSubtitle, { color: colors.textSecondary, fontFamily: typography.fontFamily.regular }]}>
+              {t('workspace.subtitle', 'Projects & Reports')}
+            </Text>
+          </View>
+          <ChevronRight size={14} color={colors.textDisabled} />
+        </TouchableOpacity>
+      </View>
+
       <View style={styles.resultsInfoRow}>
         <Text style={[styles.resultsCount, { color: colors.textSecondary, fontFamily: typography.fontFamily.medium }]}>
           {filteredCalculators.length} {t('common.calculatorsFound', 'calculators')}
         </Text>
       </View>
     </View>
-  ), [colors.textSecondary, typography.fontFamily.medium, filteredCalculators.length, t]);
+  ), [colors, typography, shadows, filteredCalculators.length, t, router]);
 
   const listEmpty = useMemo(() => (
     <View style={[styles.emptyContainer, { backgroundColor: colors.surface, borderRadius: radius.xl, borderColor: colors.border }]}>
@@ -202,14 +257,36 @@ export default function ExploreScreen() {
         ]}
       >
         <View style={styles.titleRow}>
-          <HeaderIconBadge name="compass" size={42} iconSize={22} />
-          <View>
-            <Text style={[styles.headerTitle, { color: colors.text, fontFamily: typography.fontFamily.bold }]}>
-              {t('common.explore', 'Explore Calculators')}
-            </Text>
-            <Text style={[styles.headerSubtitle, { color: colors.textSecondary, fontFamily: typography.fontFamily.regular }]}>
-              {allCalculators.length} {t('common.toolsAvailable', 'financial & utility tools')}
-            </Text>
+          <View style={styles.titleLeft}>
+            <HeaderIconBadge name="compass" size={42} iconSize={22} />
+            <View>
+              <Text style={[styles.headerTitle, { color: colors.text, fontFamily: typography.fontFamily.bold }]}>
+                {t('common.explore', 'Explore Calculators')}
+              </Text>
+              <Text style={[styles.headerSubtitle, { color: colors.textSecondary, fontFamily: typography.fontFamily.regular }]}>
+                {allCalculators.length} {t('common.toolsAvailable', 'financial & utility tools')}
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.headerActions}>
+            <TouchableOpacity 
+              activeOpacity={0.7}
+              accessibilityLabel="AI Smart Calculator"
+              style={[styles.headerIconBtn, { backgroundColor: colors.surfaceHighlight, borderColor: colors.borderSubtle }]}
+              onPress={() => router.push('/ai-calculator' as any)}
+            >
+              <Sparkles size={18} color={colors.accent} />
+            </TouchableOpacity>
+
+            <TouchableOpacity 
+              activeOpacity={0.7}
+              accessibilityLabel="Smart Workspace"
+              style={[styles.headerIconBtn, { backgroundColor: colors.surfaceHighlight, borderColor: colors.borderSubtle }]}
+              onPress={() => router.push('/workspace' as any)}
+            >
+              <FolderKanban size={18} color={colors.primaryLight} />
+            </TouchableOpacity>
           </View>
         </View>
 
@@ -332,8 +409,58 @@ const styles = StyleSheet.create({
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    justifyContent: 'space-between',
     marginBottom: 12,
+  },
+  titleLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  headerIconBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+  },
+  exploreToolsRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginBottom: 12,
+  },
+  exploreToolChip: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    gap: 8,
+  },
+  exploreToolIcon: {
+    width: 30,
+    height: 30,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  exploreToolTextWrap: {
+    flex: 1,
+  },
+  exploreToolTitle: {
+    fontSize: 12,
+  },
+  exploreToolSubtitle: {
+    fontSize: 10,
+    marginTop: 1,
   },
   iconContainer: {
     width: 40,

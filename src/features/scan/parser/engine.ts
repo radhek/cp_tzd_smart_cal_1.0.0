@@ -1,4 +1,4 @@
-import { ParsedOCRResult, ScanConfidence, PatternMatchResult } from './types';
+import { ParsedOCRResult, PatternMatchResult } from './types';
 
 // Helper to extract clean numeric values (ignoring commas, currencies, etc)
 // e.g. "₹10,000.50" -> 10000.5, "18%" -> 18, "Rs. 500" -> 500

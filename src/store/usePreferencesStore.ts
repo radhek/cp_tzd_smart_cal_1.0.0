@@ -9,9 +9,11 @@ interface PreferencesState {
   theme: ThemePreference;
   language: LanguagePreference;
   favoriteCalculators: string[];
+  lastUsedProjectId: string | null;
   setTheme: (theme: ThemePreference) => void;
   setLanguage: (lang: LanguagePreference) => void;
   toggleFavoriteCalculator: (id: string) => void;
+  setLastUsedProjectId: (id: string | null) => void;
   hasHydrated: boolean;
   setHasHydrated: (state: boolean) => void;
 }
@@ -22,9 +24,11 @@ export const usePreferencesStore = create<PreferencesState>()(
       theme: 'system',
       language: 'en',
       favoriteCalculators: [],
+      lastUsedProjectId: null,
       hasHydrated: false,
       setTheme: (theme) => set({ theme }),
       setLanguage: (language) => set({ language }),
+      setLastUsedProjectId: (id) => set({ lastUsedProjectId: id }),
       toggleFavoriteCalculator: (id) => set((state) => ({
         favoriteCalculators: state.favoriteCalculators.includes(id)
           ? state.favoriteCalculators.filter(c => c !== id)

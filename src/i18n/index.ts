@@ -1,4 +1,5 @@
-import i18next from 'i18next';
+/* eslint-disable import/no-named-as-default-member */
+import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import * as Localization from 'expo-localization';
 import { usePreferencesStore } from '../store/usePreferencesStore';
@@ -21,7 +22,7 @@ const getDeviceLanguage = () => {
   return 'en';
 };
 
-i18next
+i18n
   .use(initReactI18next)
   .init({
     resources,
@@ -37,12 +38,12 @@ export const initI18n = () => {
   const storeLanguage = usePreferencesStore.getState().language;
   
   if (storeLanguage) {
-    i18next.changeLanguage(storeLanguage);
+    i18n.changeLanguage(storeLanguage);
   } else {
     const defaultLang = getDeviceLanguage();
-    i18next.changeLanguage(defaultLang);
+    i18n.changeLanguage(defaultLang);
     usePreferencesStore.getState().setLanguage(defaultLang as any);
   }
 };
 
-export default i18next;
+export default i18n;

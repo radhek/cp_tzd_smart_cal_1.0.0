@@ -70,7 +70,8 @@
           "androidAppId": "ca-app-pub-2857481165308245~7349268676",
           "iosAppId": "ca-app-pub-2857481165308245~7496250513"
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true

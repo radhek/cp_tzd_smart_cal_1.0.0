@@ -4,17 +4,27 @@ import { useAppTheme } from '../../theme/useAppTheme';
 import { useTranslation } from 'react-i18next';
 import { CalculationResultItem } from '../../types/calculator';
 import { CountdownTimer } from './CountdownTimer';
-import { Share2, Sparkles } from 'lucide-react-native';
+import { Share2, Sparkles, Briefcase } from 'lucide-react-native';
 import { analyticsService } from '../../services/analytics/AnalyticsService';
+import { isValidCalculationResult } from '../../utils/calculationValidator';
 
 interface ResultCardProps {
   items: CalculationResultItem[];
   calculatorTitle?: string;
   calculatorId?: string;
   onShare?: () => void;
+  onSaveToWorkspace?: () => void;
+  saveActionLabel?: string;
 }
 
-export function ResultCard({ items, calculatorTitle, calculatorId, onShare }: ResultCardProps) {
+export function ResultCard({
+  items,
+  calculatorTitle,
+  calculatorId,
+  onShare,
+  onSaveToWorkspace,
+  saveActionLabel,
+}: ResultCardProps) {
   const { colors, typography, radius, shadows, spacing } = useAppTheme();
   const { t, i18n } = useTranslation();
 
@@ -91,7 +101,7 @@ export function ResultCard({ items, calculatorTitle, calculatorId, onShare }: Re
         }
       ]}
     >
-      {/* Top Bar with Result Badge and Share button */}
+      {/* Top Bar with Result Badge and Actions */}
       <View style={styles.headerRow}>
         <View style={[styles.sparkleBadge, { backgroundColor: `${colors.primary}25` }]}>
           <Sparkles size={13} color={colors.primaryLight} />
@@ -100,16 +110,38 @@ export function ResultCard({ items, calculatorTitle, calculatorId, onShare }: Re
           </Text>
         </View>
 
-        <TouchableOpacity 
-          activeOpacity={0.7} 
-          style={[styles.shareBtn, { backgroundColor: colors.surfaceHighlight, borderRadius: radius.sm }]} 
-          onPress={handleNativeShare}
-        >
-          <Share2 size={15} color={colors.textSecondary} />
-          <Text style={[styles.shareText, { color: colors.textSecondary, fontFamily: typography.fontFamily.semiBold }]}>
-            {t('common.share', 'Share')}
-          </Text>
-        </TouchableOpacity>
+        <View style={styles.headerActions}>
+          {onSaveToWorkspace && isValidCalculationResult({ items }) && (
+            <TouchableOpacity 
+              activeOpacity={0.7} 
+              style={[
+                styles.saveWorkspaceBtn, 
+                { 
+                  backgroundColor: `${colors.primary}18`, 
+                  borderColor: `${colors.primary}40`, 
+                  borderRadius: radius.sm 
+                }
+              ]} 
+              onPress={onSaveToWorkspace}
+            >
+              <Briefcase size={14} color={colors.primary} />
+              <Text style={[styles.saveWorkspaceText, { color: colors.primary, fontFamily: typography.fontFamily.semiBold }]}>
+                {saveActionLabel || t('workspace.saveToWorkspaceShort', '+ Workspace')}
+              </Text>
+            </TouchableOpacity>
+          )}
+
+          <TouchableOpacity 
+            activeOpacity={0.7} 
+            style={[styles.shareBtn, { backgroundColor: colors.surfaceHighlight, borderRadius: radius.sm }]} 
+            onPress={handleNativeShare}
+          >
+            <Share2 size={15} color={colors.textSecondary} />
+            <Text style={[styles.shareText, { color: colors.textSecondary, fontFamily: typography.fontFamily.semiBold }]}>
+              {t('common.share', 'Share')}
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* Hero Primary Result */}
@@ -187,6 +219,22 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 14,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  saveWorkspaceBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderWidth: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  saveWorkspaceText: {
+    fontSize: 12,
   },
   badgeRow: {
     marginBottom: 12,

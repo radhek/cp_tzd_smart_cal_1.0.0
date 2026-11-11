@@ -20,7 +20,7 @@ import {
   RotateCcw,
   Scan
 } from 'lucide-react-native';
-import { router } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { useAppTheme } from '../theme/useAppTheme';
 import { pickImageAndRecognize } from '../features/scan/ocr/runner';
 import { ParsedOCRResult } from '../features/scan/parser/types';
@@ -92,6 +92,12 @@ export default function ScanScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <Stack.Screen
+        options={{
+          title: t('scan.title', 'Scan & Calculate'),
+          headerShown: false,
+        }}
+      />
       {/* Header Bar */}
       <View 
         style={[

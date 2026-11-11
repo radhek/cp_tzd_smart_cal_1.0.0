@@ -1,15 +1,17 @@
-import React, { useRef, useEffect, useCallback } from 'react';
+import React, { useRef, useEffect, useCallback, useState, useMemo } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   Pressable,
+  TouchableOpacity,
   ScrollView,
   useWindowDimensions,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Delete, Calculator } from 'lucide-react-native';
+import { Delete, Calculator, Briefcase, Edit3 } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
 import { useAppTheme } from '../../theme/useAppTheme';
 import { CalculatorDefinition } from '../../types/calculator';
 import { useNormalCalculator } from '../../calculators/dailyLife/useNormalCalculator';
@@ -18,17 +20,32 @@ import { useHistoryStore } from '../../store/useHistoryStore';
 import { analyticsService } from '../../services/analytics/AnalyticsService';
 import { adsService } from '../../services/ads/AdsService';
 import { GlobalBannerAd } from '../../services/ads/GlobalBannerAd';
+import { SaveToWorkspaceModal } from '../workspace/SaveToWorkspaceModal';
 
 interface NormalCalculatorViewProps {
   definition: CalculatorDefinition;
   initialInputs?: Record<string, any>;
+  targetProjectId?: string;
+  editWorkspaceItemId?: string;
+  initialTitle?: string;
+  initialNotes?: string;
 }
 
-export function NormalCalculatorView({ definition, initialInputs }: NormalCalculatorViewProps) {
+export function NormalCalculatorView({
+  definition,
+  initialInputs,
+  targetProjectId,
+  editWorkspaceItemId,
+  initialTitle,
+  initialNotes,
+}: NormalCalculatorViewProps) {
   const { t } = useTranslation();
   const { colors, typography, radius, shadows, isDarkMode } = useAppTheme();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
+  const router = useRouter();
+
+  const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
 
   const initialExpr = initialInputs?.expression ? String(initialInputs.expression) : '';
   const {
@@ -49,6 +66,38 @@ export function NormalCalculatorView({ definition, initialInputs }: NormalCalcul
   } = useNormalCalculator(initialExpr);
 
   const exprScrollViewRef = useRef<ScrollView>(null);
+
+  const isSaveEligible = useMemo(() => {
+    return (
+      finalResult !== null &&
+      !error &&
+      finalResult !== 'NaN' &&
+      finalResult !== 'Infinity' &&
+      finalResult !== '-Infinity'
+    );
+  }, [finalResult, error]);
+
+  const calcResultForSave = useMemo(() => {
+    const numericVal = Number(finalResult);
+    return {
+      items: [
+        {
+          id: 'result',
+          labelKey: 'calculators.dailyLife.normal.result',
+          value: isNaN(numericVal) ? String(finalResult) : numericVal,
+          type: 'number' as const,
+          isPrimary: true,
+        },
+      ],
+    };
+  }, [finalResult]);
+
+  // Pre-calculate expression on mount when in workspace edit mode
+  useEffect(() => {
+    if (editWorkspaceItemId && initialExpr && !isCalculated) {
+      calculate();
+    }
+  }, [editWorkspaceItemId, initialExpr, isCalculated, calculate]);
 
   // Auto-scroll expression line to end when user types
   useEffect(() => {
@@ -159,7 +208,31 @@ export function NormalCalculatorView({ definition, initialInputs }: NormalCalcul
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {/* Top Category Badge */}
+      {/* Workspace Edit Mode Banner */}
+      {editWorkspaceItemId && (
+        <View
+          style={[
+            styles.editBanner,
+            {
+              backgroundColor: `${colors.primary}18`,
+              borderColor: `${colors.primary}40`,
+              borderRadius: radius.md,
+            },
+          ]}
+        >
+          <Edit3 size={15} color={colors.primary} />
+          <Text
+            style={[
+              styles.editBannerText,
+              { color: colors.primary, fontFamily: typography.fontFamily.medium },
+            ]}
+          >
+            {t('workspace.editingWorkspaceItem', 'Editing Workspace Calculation')}
+          </Text>
+        </View>
+      )}
+
+      {/* Top Category Badge and Save to Workspace Action */}
       <View style={styles.topBar}>
         <View style={[styles.badge, { backgroundColor: `${colors.categoryDailyLife}15` }]}>
           <Calculator size={14} color={colors.categoryDailyLife} style={{ marginRight: 6 }} />
@@ -167,6 +240,33 @@ export function NormalCalculatorView({ definition, initialInputs }: NormalCalcul
             {t(definition.titleKey)}
           </Text>
         </View>
+
+        {isSaveEligible && (
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={() => setIsSaveModalOpen(true)}
+            style={[
+              styles.saveBtnPill,
+              {
+                backgroundColor: `${colors.primary}18`,
+                borderColor: `${colors.primary}40`,
+                borderRadius: radius.pill,
+              },
+            ]}
+          >
+            <Briefcase size={13} color={colors.primary} />
+            <Text
+              style={[
+                styles.saveBtnPillText,
+                { color: colors.primary, fontFamily: typography.fontFamily.semiBold },
+              ]}
+            >
+              {editWorkspaceItemId
+                ? t('workspace.updateItemAction', 'Update')
+                : t('workspace.saveToWorkspaceShort', '+ Workspace')}
+            </Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       {/* Calculator Display Screen */}
@@ -315,6 +415,25 @@ export function NormalCalculatorView({ definition, initialInputs }: NormalCalcul
           </View>
         ))}
       </View>
+
+      {/* Save to Workspace Modal */}
+      {isSaveEligible && (
+        <SaveToWorkspaceModal
+          visible={isSaveModalOpen}
+          onClose={() => setIsSaveModalOpen(false)}
+          calculatorId={definition.id}
+          calculatorTitle={t(definition.titleKey)}
+          inputs={{ expression }}
+          results={calcResultForSave}
+          targetProjectId={targetProjectId}
+          editWorkspaceItemId={editWorkspaceItemId}
+          initialTitle={initialTitle}
+          initialNotes={initialNotes}
+          onReturnToProject={(projId) => {
+            router.push(`/workspace/${projId}` as any);
+          }}
+        />
+      )}
     </View>
   );
 }
@@ -323,13 +442,37 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  editBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderWidth: 1,
+    marginHorizontal: 16,
+    marginTop: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  editBannerText: {
+    fontSize: 12,
+  },
   topBar: {
     paddingHorizontal: 16,
     paddingTop: 6,
     paddingBottom: 2,
     flexDirection: 'row',
-    justifyContent: 'flex-start',
+    justifyContent: 'space-between',
     alignItems: 'center',
+  },
+  saveBtnPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+  },
+  saveBtnPillText: {
+    fontSize: 12,
   },
   badge: {
     flexDirection: 'row',

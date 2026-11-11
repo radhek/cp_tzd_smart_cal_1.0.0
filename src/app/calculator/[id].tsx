@@ -19,8 +19,15 @@ export default function CalculatorScreen() {
   const router = useRouter();
   const navigation = useNavigation();
   
-  // Exclude 'id' to get just the initial inputs passed from history or scanner
-  const { id: _id, ...initialInputs } = params;
+  // Exclude 'id' and workspace route params to get just the initial inputs passed from history, workspace or scanner
+  const {
+    id: _id,
+    targetProjectId,
+    editWorkspaceItemId,
+    initialTitle,
+    initialNotes,
+    ...initialInputs
+  } = params;
   
   const isFavorite = usePreferencesStore(useCallback((state) => state.favoriteCalculators.includes(id), [id]));
   const toggleFavoriteCalculator = usePreferencesStore((state) => state.toggleFavoriteCalculator);
@@ -108,12 +115,20 @@ export default function CalculatorScreen() {
         <NormalCalculatorView
           definition={calculator.definition}
           initialInputs={initialInputs}
+          targetProjectId={targetProjectId as string | undefined}
+          editWorkspaceItemId={editWorkspaceItemId as string | undefined}
+          initialTitle={initialTitle as string | undefined}
+          initialNotes={initialNotes as string | undefined}
         />
       ) : (
         <CalculatorLayout 
           definition={calculator.definition} 
           onCalculate={calculator.calculate}
           initialInputs={initialInputs}
+          targetProjectId={targetProjectId as string | undefined}
+          editWorkspaceItemId={editWorkspaceItemId as string | undefined}
+          initialTitle={initialTitle as string | undefined}
+          initialNotes={initialNotes as string | undefined}
         />
       )}
     </>

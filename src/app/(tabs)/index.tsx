@@ -23,7 +23,9 @@ import {
   Percent, 
   ArrowRight, 
   RotateCcw,
-  Sparkles
+  Sparkles,
+  FolderKanban,
+  Wallet
 } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GradientView } from '../../components/common/GradientView';
@@ -39,18 +41,18 @@ const QUICK_ACCESS_ITEMS = [
   { id: 'business-gst', labelKey: 'calculators.gst.title', category: 'business' },
   { id: 'finance-sip', labelKey: 'calculators.sip.title', category: 'finance' },
   { id: 'finance-discount', labelKey: 'calculators.discount.title', category: 'finance' },
-  { id: 'health-bmi', labelKey: 'calculators.bmi.title', category: 'health' },
-  { id: 'datetime-age', labelKey: 'calculators.age.title', category: 'dateTime' },
-  { id: 'converter-length', labelKey: 'calculators.converters.length', category: 'converters' },
+  { id: 'health-bmi', labelKey: 'calculators.health.bmi.title', category: 'health' },
+  { id: 'datetime-age', labelKey: 'calculators.dateTime.age.title', category: 'dateTime' },
+  { id: 'converter-length', labelKey: 'calculators.converters.length.title', category: 'converters' },
 ] as const;
 
 const CATEGORY_DEFINITIONS: { id: CalculatorCategory; titleKey: string; count: number; descKey: string }[] = [
   { id: 'finance', titleKey: 'categories.finance', count: 11, descKey: 'calculators.emi.title' },
   { id: 'business', titleKey: 'categories.business', count: 8, descKey: 'calculators.gst.title' },
   { id: 'dailyLife', titleKey: 'categories.dailyLife', count: 6, descKey: 'calculators.dailyLife.normal.title' },
-  { id: 'dateTime', titleKey: 'categories.dateTime', count: 6, descKey: 'calculators.age.title' },
-  { id: 'health', titleKey: 'categories.health', count: 4, descKey: 'calculators.bmi.title' },
-  { id: 'converters', titleKey: 'categories.converters', count: 10, descKey: 'calculators.converters.length' },
+  { id: 'dateTime', titleKey: 'categories.dateTime', count: 6, descKey: 'calculators.dateTime.age.title' },
+  { id: 'health', titleKey: 'categories.health', count: 4, descKey: 'calculators.health.bmi.title' },
+  { id: 'converters', titleKey: 'categories.converters', count: 10, descKey: 'calculators.converters.length.title' },
 ];
 
 export default function HomeScreen() {
@@ -134,12 +136,12 @@ export default function HomeScreen() {
       >
         <View style={styles.headerContent}>
           <View style={styles.brandRow}>
-            <HeaderIconBadge name="calculator" size={44} iconSize={22} />
-            <View>
-              <Text style={[styles.brandTitle, { color: colors.text, fontFamily: typography.fontFamily.bold }]}>
+            <HeaderIconBadge name="calculator" size={40} iconSize={20} />
+            <View style={styles.brandTextWrap}>
+              <Text numberOfLines={1} style={[styles.brandTitle, { color: colors.text, fontFamily: typography.fontFamily.bold }]}>
                 Smart Calculator
               </Text>
-              <Text style={[styles.brandTagline, { color: colors.textSecondary, fontFamily: typography.fontFamily.regular }]}>
+              <Text numberOfLines={1} style={[styles.brandTagline, { color: colors.textSecondary, fontFamily: typography.fontFamily.regular }]}>
                 {t('scan.tagline', 'Professional Financial & Utility Suite')}
               </Text>
             </View>
@@ -148,18 +150,46 @@ export default function HomeScreen() {
           <View style={styles.headerActions}>
             <TouchableOpacity 
               activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={t('aiCalculator.title', 'AI Smart Calculator')}
+              hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
               style={[styles.headerIconBtn, { backgroundColor: colors.surfaceHighlight, borderColor: colors.borderSubtle }]}
-              onPress={() => router.push('/scan' as any)}
+              onPress={() => router.push('/ai-calculator' as any)}
             >
-              <Camera size={20} color={colors.accent} />
+              <Sparkles size={17} color={colors.accent} />
             </TouchableOpacity>
 
             <TouchableOpacity 
               activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={t('workspace.title', 'Smart Workspace')}
+              hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
+              style={[styles.headerIconBtn, { backgroundColor: colors.surfaceHighlight, borderColor: colors.borderSubtle }]}
+              onPress={() => router.push('/workspace' as any)}
+            >
+              <FolderKanban size={17} color={colors.primaryLight} />
+            </TouchableOpacity>
+
+            <TouchableOpacity 
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={t('scan.title', 'Camera Scan & Solve')}
+              hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
+              style={[styles.headerIconBtn, { backgroundColor: colors.surfaceHighlight, borderColor: colors.borderSubtle }]}
+              onPress={() => router.push('/scan' as any)}
+            >
+              <Camera size={17} color={colors.textSecondary} />
+            </TouchableOpacity>
+
+            <TouchableOpacity 
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={t('settings.title', 'Settings')}
+              hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
               style={[styles.headerIconBtn, { backgroundColor: colors.surfaceHighlight, borderColor: colors.borderSubtle }]}
               onPress={() => router.push('/(tabs)/settings')}
             >
-              <SlidersHorizontal size={20} color={colors.textSecondary} />
+              <SlidersHorizontal size={17} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>
         </View>
@@ -248,6 +278,131 @@ export default function HomeScreen() {
           </View>
         ) : (
           <>
+            {/* Prominent Smart Workspace Dedicated Card (Part 4) */}
+            <TouchableOpacity
+              activeOpacity={0.88}
+              accessibilityRole="button"
+              accessibilityLabel={t('workspace.title', 'Smart Workspace')}
+              style={[
+                styles.featuredHubCard,
+                {
+                  backgroundColor: isDarkMode ? '#0A2238' : '#F0F9FF',
+                  borderColor: isDarkMode ? '#0284C7' : '#BAE6FD',
+                  borderRadius: radius.lg,
+                  ...shadows.sm,
+                }
+              ]}
+              onPress={() => router.push('/workspace' as any)}
+            >
+              <View style={styles.featuredHubTop}>
+                <View style={[styles.featuredHubIconBadge, { backgroundColor: '#0284C7' }]}>
+                  <FolderKanban size={22} color="#FFFFFF" />
+                </View>
+                <View style={styles.featuredHubTitleWrap}>
+                  <View style={styles.badgeRow}>
+                    <Text style={[styles.cardTagBadge, { backgroundColor: '#0284C720', color: '#0284C7', fontFamily: typography.fontFamily.bold }]}>
+                      OFFLINE WORKSPACE
+                    </Text>
+                  </View>
+                  <Text style={[styles.featuredHubTitle, { color: colors.text, fontFamily: typography.fontFamily.bold }]}>
+                    {t('workspace.title', 'Smart Workspace')}
+                  </Text>
+                </View>
+              </View>
+              <Text style={[styles.featuredHubDesc, { color: colors.textSecondary, fontFamily: typography.fontFamily.regular }]}>
+                {t('workspace.heroDescription', 'Organize projects, calculations, purchases, contacts, payments and reminders in one place.')}
+              </Text>
+              <View style={styles.featuredHubFooter}>
+                <View style={styles.openActionRow}>
+                  <Text style={[styles.openActionText, { color: '#0284C7', fontFamily: typography.fontFamily.semiBold }]}>
+                    {t('workspace.openWorkspace', 'Open Workspace')}
+                  </Text>
+                  <ArrowRight size={16} color="#0284C7" />
+                </View>
+              </View>
+            </TouchableOpacity>
+
+            {/* Prominent Everyday Personal Finance Dedicated Card (Part 5) */}
+            <TouchableOpacity
+              activeOpacity={0.88}
+              accessibilityRole="button"
+              accessibilityLabel={t('finance.everydayFinance', 'Everyday Personal Finance')}
+              style={[
+                styles.featuredHubCard,
+                {
+                  backgroundColor: isDarkMode ? '#0D2B2B' : '#ECFDF5',
+                  borderColor: isDarkMode ? '#10B98150' : '#A7F3D0',
+                  borderRadius: radius.lg,
+                  ...shadows.sm,
+                }
+              ]}
+              onPress={() => router.push('/workspace/general' as any)}
+            >
+              <View style={styles.featuredHubTop}>
+                <View style={[styles.featuredHubIconBadge, { backgroundColor: '#10B981' }]}>
+                  <Wallet size={22} color="#FFFFFF" />
+                </View>
+                <View style={styles.featuredHubTitleWrap}>
+                  <View style={styles.badgeRow}>
+                    <Text style={[styles.cardTagBadge, { backgroundColor: '#10B98120', color: '#10B981', fontFamily: typography.fontFamily.bold }]}>
+                      PERSONAL FINANCE
+                    </Text>
+                  </View>
+                  <Text style={[styles.featuredHubTitle, { color: colors.text, fontFamily: typography.fontFamily.bold }]}>
+                    {t('finance.everydayFinance', 'Everyday Personal Finance')}
+                  </Text>
+                </View>
+              </View>
+              <Text style={[styles.featuredHubDesc, { color: colors.textSecondary, fontFamily: typography.fontFamily.regular }]}>
+                {t('finance.everydayFinanceHeroDesc', 'Track daily income, expenses, purchases, payments, money owed and reminders.')}
+              </Text>
+              <View style={styles.featuredHubFooter}>
+                <View style={styles.openActionRow}>
+                  <Text style={[styles.openActionText, { color: '#059669', fontFamily: typography.fontFamily.semiBold }]}>
+                    {t('finance.openDashboard', 'Open Finance Dashboard')}
+                  </Text>
+                  <ArrowRight size={16} color="#059669" />
+                </View>
+              </View>
+            </TouchableOpacity>
+
+            {/* AI Smart Calculator Banner */}
+            <TouchableOpacity
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel={t('aiCalculator.title', 'AI Smart Calculator')}
+              style={[
+                styles.aiSmartBanner,
+                {
+                  backgroundColor: isDarkMode ? '#172738' : '#FFF7ED',
+                  borderColor: '#FF7A1A40',
+                  borderRadius: radius.lg,
+                  ...shadows.sm,
+                }
+              ]}
+              onPress={() => router.push('/ai-calculator' as any)}
+            >
+              <View style={styles.aiSmartBannerLeft}>
+                <View style={[styles.aiSmartIconBox, { backgroundColor: '#FF7A1A20' }]}>
+                  <Sparkles size={20} color="#FF7A1A" />
+                </View>
+                <View style={styles.aiSmartTextWrap}>
+                  <View style={styles.badgeRow}>
+                    <Text style={[styles.cardTagBadge, { backgroundColor: '#FF7A1A20', color: '#FF7A1A', fontFamily: typography.fontFamily.bold }]}>
+                      LOCAL NLP
+                    </Text>
+                  </View>
+                  <Text style={[styles.aiSmartTitle, { color: colors.text, fontFamily: typography.fontFamily.bold }]}>
+                    {t('aiCalculator.title', 'AI Smart Calculator')}
+                  </Text>
+                  <Text numberOfLines={1} style={[styles.aiSmartDesc, { color: colors.textSecondary, fontFamily: typography.fontFamily.regular }]}>
+                    {t('aiCalculator.subtitle', 'Ask calculations in plain natural words')}
+                  </Text>
+                </View>
+              </View>
+              <ChevronRight size={18} color="#FF7A1A" />
+            </TouchableOpacity>
+
             {/* Featured Calculator Banner */}
             <View style={styles.bannerWrapper}>
               <View style={styles.bannerSelectorRow}>
@@ -567,45 +722,53 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerBar: {
-    paddingHorizontal: 18,
-    paddingBottom: 14,
+    paddingHorizontal: 16,
+    paddingBottom: 12,
     borderBottomWidth: 1,
   },
   headerContent: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 10,
   },
   brandRow: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 10,
+    marginRight: 8,
+    minWidth: 0,
+  },
+  brandTextWrap: {
+    flex: 1,
+    minWidth: 0,
   },
   brandLogo: {
-    width: 42,
-    height: 42,
+    width: 40,
+    height: 40,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
   },
   brandTitle: {
-    fontSize: 18,
+    fontSize: 17,
     letterSpacing: 0.2,
   },
   brandTagline: {
-    fontSize: 12,
+    fontSize: 11,
     marginTop: 1,
   },
   headerActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
+    flexShrink: 0,
   },
   headerIconBtn: {
-    width: 38,
-    height: 38,
+    width: 36,
+    height: 36,
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
@@ -669,6 +832,92 @@ const styles = StyleSheet.create({
   searchItemDesc: {
     fontSize: 12,
     marginTop: 2,
+  },
+  featuredHubCard: {
+    padding: 16,
+    borderWidth: 1,
+    marginBottom: 14,
+  },
+  featuredHubTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  featuredHubIconBadge: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  featuredHubTitleWrap: {
+    flex: 1,
+  },
+  badgeRow: {
+    flexDirection: 'row',
+    marginBottom: 3,
+  },
+  cardTagBadge: {
+    fontSize: 9,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 5,
+    overflow: 'hidden',
+    letterSpacing: 0.5,
+  },
+  featuredHubTitle: {
+    fontSize: 16,
+  },
+  featuredHubDesc: {
+    fontSize: 12.5,
+    lineHeight: 17,
+    marginBottom: 12,
+  },
+  featuredHubFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+  },
+  openActionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  openActionText: {
+    fontSize: 13,
+  },
+  aiSmartBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 14,
+    borderWidth: 1,
+    marginBottom: 18,
+  },
+  aiSmartBannerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+    marginRight: 8,
+  },
+  aiSmartIconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  aiSmartTextWrap: {
+    flex: 1,
+  },
+  aiSmartTitle: {
+    fontSize: 14,
+    marginBottom: 2,
+  },
+  aiSmartDesc: {
+    fontSize: 11.5,
   },
   bannerWrapper: {
     marginBottom: 20,

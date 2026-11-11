@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useTranslation } from 'react-i18next';
 import { usePreferencesStore } from '../store/usePreferencesStore';
 import { useAppTheme } from '../theme/useAppTheme';
 import { initI18n } from '../i18n';
@@ -12,6 +13,7 @@ import { analyticsService } from '../services/analytics/AnalyticsService';
 export default function RootLayout() {
   const { isDarkMode, colors } = useAppTheme();
   const hasHydrated = usePreferencesStore((state) => state.hasHydrated);
+  const { t } = useTranslation();
 
   const [fontsLoaded] = useFonts({
     'NotoSans-Regular': NotoSans_400Regular,
@@ -40,7 +42,7 @@ export default function RootLayout() {
       <Stack
         screenOptions={{
           headerStyle: {
-            backgroundColor: colors.background,
+            backgroundColor: isDarkMode ? '#0A2031' : colors.surface,
           },
           headerTintColor: colors.text,
           headerTitleStyle: {
@@ -54,7 +56,17 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="scan" options={{ headerShown: false }} />
+        <Stack.Screen name="scan" options={{ headerShown: false, title: t('scan.title', 'Scan & Calculate') }} />
+        <Stack.Screen name="ai-calculator" options={{ headerShown: false, title: t('aiCalculator.title', 'AI Smart Calculator') }} />
+        <Stack.Screen name="calculator/[id]" options={{ title: t('common.calculator', 'Calculator') }} />
+        <Stack.Screen name="workspace/index" options={{ headerShown: false, title: t('workspace.title', 'Smart Workspace') }} />
+        <Stack.Screen
+          name="workspace/[id]"
+          options={{
+            title: t('workspace.title', 'Smart Workspace'),
+            headerShadowVisible: false,
+          }}
+        />
       </Stack>
     </>
   );

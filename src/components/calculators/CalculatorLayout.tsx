@@ -24,23 +24,46 @@ import { adsService } from '../../services/ads/AdsService';
 import { analyticsService } from '../../services/analytics/AnalyticsService';
 import { GlobalBannerAd } from '../../services/ads/GlobalBannerAd';
 import { CategoryIcon, getCategoryColor } from '../common/CategoryIcon';
-import { ArrowLeftRight, RotateCcw, Calculator, Info } from 'lucide-react-native';
+import { ArrowLeftRight, RotateCcw, Calculator, Info, Edit3 } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
+import { SaveToWorkspaceModal } from '../workspace/SaveToWorkspaceModal';
 
 interface CalculatorLayoutProps {
   definition: CalculatorDefinition;
   onCalculate: (inputs: Record<string, any>) => CalculationResult;
   initialInputs?: Record<string, any>;
+  targetProjectId?: string;
+  editWorkspaceItemId?: string;
+  initialTitle?: string;
+  initialNotes?: string;
 }
 
-export function CalculatorLayout({ definition, onCalculate, initialInputs }: CalculatorLayoutProps) {
+export function CalculatorLayout({
+  definition,
+  onCalculate,
+  initialInputs,
+  targetProjectId,
+  editWorkspaceItemId,
+  initialTitle,
+  initialNotes,
+}: CalculatorLayoutProps) {
   const { t } = useTranslation();
   const { colors, typography, radius, shadows } = useAppTheme();
+  const router = useRouter();
+
+  const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
   
   const [inputs, setInputs] = useState<Record<string, any>>(() => {
     const state: Record<string, any> = {};
     definition.fields.forEach(f => {
       if (initialInputs && initialInputs[f.id] !== undefined) {
-        state[f.id] = f.type === 'date' ? new Date(initialInputs[f.id]) : initialInputs[f.id];
+        if (f.type === 'date') {
+          state[f.id] = new Date(initialInputs[f.id]);
+        } else if (['number', 'currency', 'percentage', 'duration'].includes(f.type) && !isNaN(Number(initialInputs[f.id]))) {
+          state[f.id] = Number(initialInputs[f.id]);
+        } else {
+          state[f.id] = initialInputs[f.id];
+        }
       } else if (f.defaultValue !== undefined) {
         state[f.id] = f.defaultValue;
       } else if (f.type === 'date') {
@@ -50,7 +73,19 @@ export function CalculatorLayout({ definition, onCalculate, initialInputs }: Cal
     return state;
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [result, setResult] = useState<CalculationResult | null>(null);
+  const [result, setResult] = useState<CalculationResult | null>(() => {
+    if (editWorkspaceItemId) {
+      const validation = validateInputs(definition, inputs);
+      if (validation.isValid) {
+        try {
+          return onCalculate(inputs);
+        } catch {
+          return null;
+        }
+      }
+    }
+    return null;
+  });
   const [isCalculating, setIsCalculating] = useState(false);
   const lastCalculateTimeRef = useRef(0);
 
@@ -336,6 +371,41 @@ export function CalculatorLayout({ definition, onCalculate, initialInputs }: Cal
         keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
       >
+        {/* Workspace Edit Mode Banner */}
+        {editWorkspaceItemId && (
+          <View
+            style={[
+              styles.editModeBanner,
+              {
+                backgroundColor: `${colors.primary}18`,
+                borderColor: `${colors.primary}40`,
+                borderRadius: radius.lg,
+              },
+            ]}
+          >
+            <Edit3 size={18} color={colors.primary} style={{ marginTop: 2 }} />
+            <View style={{ flex: 1 }}>
+              <Text
+                style={[
+                  styles.editModeBannerTitle,
+                  { color: colors.primary, fontFamily: typography.fontFamily.semiBold },
+                ]}
+              >
+                {t('workspace.editingWorkspaceItem', 'Editing Workspace Calculation')}
+              </Text>
+              <Text
+                style={[
+                  styles.editModeBannerDesc,
+                  { color: colors.textSecondary, fontFamily: typography.fontFamily.regular },
+                ]}
+                numberOfLines={1}
+              >
+                {initialTitle || t(definition.titleKey)}
+              </Text>
+            </View>
+          </View>
+        )}
+
         {/* Hero Card with Category Icon, Title, and Description */}
         <View 
           style={[
@@ -466,6 +536,27 @@ export function CalculatorLayout({ definition, onCalculate, initialInputs }: Cal
             calculatorTitle={t(definition.titleKey)}
             calculatorId={definition.id}
             onShare={handleShare}
+            onSaveToWorkspace={() => setIsSaveModalOpen(true)}
+            saveActionLabel={editWorkspaceItemId ? t('workspace.updateItemAction', 'Update') : undefined}
+          />
+        )}
+
+        {/* Save to Workspace Modal */}
+        {result && (
+          <SaveToWorkspaceModal
+            visible={isSaveModalOpen}
+            onClose={() => setIsSaveModalOpen(false)}
+            calculatorId={definition.id}
+            calculatorTitle={t(definition.titleKey)}
+            inputs={inputs}
+            results={result}
+            targetProjectId={targetProjectId}
+            editWorkspaceItemId={editWorkspaceItemId}
+            initialTitle={initialTitle}
+            initialNotes={initialNotes}
+            onReturnToProject={(projId) => {
+              router.push(`/workspace/${projId}` as any);
+            }}
           />
         )}
 
@@ -479,6 +570,22 @@ export function CalculatorLayout({ definition, onCalculate, initialInputs }: Cal
 }
 
 const styles = StyleSheet.create({
+  editModeBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    marginBottom: 12,
+  },
+  editModeBannerTitle: {
+    fontSize: 13,
+  },
+  editModeBannerDesc: {
+    fontSize: 12,
+    marginTop: 1,
+  },
   keyboardAvoidingView: {
     flex: 1,
   },
