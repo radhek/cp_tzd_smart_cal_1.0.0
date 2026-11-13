@@ -19,6 +19,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.tenzed.smartcalcapp",
+      "buildNumber": "1",
       "googleServicesFile": "./GoogleService-Info.plist",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
@@ -125,12 +126,23 @@
       "@react-native-firebase/app",
       "@react-native-firebase/analytics",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Smart Calculator needs photo library access so you can select and solve math problems from your saved images and attach receipts to your expense records.",
+          "cameraPermission": "Smart Calculator needs camera access to scan and solve physical math problems and capture receipt attachments for your records.",
+          "microphonePermission": false
+        }
+      ],
+      [
         "react-native-google-mobile-ads",
         {
           "androidSdk": "classic",
           "androidAppId": "ca-app-pub-2857481165308245~7349268676",
           "iosAppId": "ca-app-pub-2857481165308245~7496250513",
-          "userTrackingUsageDescription": "Smart Calculator uses this data to deliver personalized ads that keep the app free."
+          "userTrackingUsageDescription": "Smart Calculator uses this data to deliver personalized ads that keep the app free.",
+          "skAdNetworkItems": [
+            "cstr6suwn9.skadnetwork"
+          ]
         }
       ],
       "expo-sharing"

@@ -1,25 +1,32 @@
-// @ts-ignore
-import analytics from '@react-native-firebase/analytics';
+import {
+  Analytics,
+  getAnalytics,
+  logEvent,
+  setAnalyticsCollectionEnabled,
+} from '@react-native-firebase/analytics';
 import { AnalyticsEventName, BaseEventParams } from './events';
 
 class AnalyticsService {
   private isInitialized = false;
+  private analyticsInstance: Analytics | null = null;
 
   async initialize() {
     try {
+      const analyticsInstance = getAnalytics();
+      // Firebase Analytics auto-initializes, but we can configure settings here
+      await setAnalyticsCollectionEnabled(analyticsInstance, true);
+      this.analyticsInstance = analyticsInstance;
+      this.isInitialized = true;
       if (__DEV__) {
         console.log('[Analytics] Initialized in DEV mode');
       }
-      // Firebase Analytics auto-initializes, but we can configure settings here
-      await analytics().setAnalyticsCollectionEnabled(true);
-      this.isInitialized = true;
     } catch (e) {
       console.warn('[Analytics] Failed to initialize', e);
     }
   }
 
   async trackEvent<T extends BaseEventParams>(name: AnalyticsEventName, params?: T) {
-    if (!this.isInitialized) return;
+    if (!this.isInitialized || !this.analyticsInstance) return;
 
     try {
       // Filter out any undefined values just in case
@@ -36,7 +43,7 @@ class AnalyticsService {
         console.log(`[Analytics] Event: ${name}`, cleanParams);
       }
       
-      await analytics().logEvent(name, cleanParams);
+      logEvent(this.analyticsInstance, name as string, cleanParams);
     } catch (e) {
       console.warn(`[Analytics] Failed to track event ${name}`, e);
     }
