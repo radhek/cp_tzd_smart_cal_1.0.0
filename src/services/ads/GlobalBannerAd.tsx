@@ -37,6 +37,9 @@ export function GlobalBannerAd({ placement = 'calculator', style }: GlobalBanner
       <BannerAd
         unitId={unitId}
         size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
+        requestOptions={{
+          requestNonPersonalizedAdsOnly: true,
+        }}
         onAdLoaded={() => {
           analyticsService.trackEvent('ad_banner_loaded', { placement });
         }}

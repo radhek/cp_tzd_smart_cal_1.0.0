@@ -43,3 +43,10 @@ test.groovy
 # generated native folders
 /ios
 /android
+
+# build artifacts
+/build
+*.ipa
+*.xcarchive
+*.apk
+*.aab

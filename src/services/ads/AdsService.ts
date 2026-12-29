@@ -7,7 +7,6 @@ import {
   AdsConsentStatus,
   AdsConsentPrivacyOptionsRequirementStatus
 } from 'react-native-google-mobile-ads';
-import { requestTrackingPermissionsAsync } from 'expo-tracking-transparency';
 import { 
   ADS_ENABLED, 
   ADS_TEST_MODE, 
@@ -94,16 +93,7 @@ class AdsService {
         console.warn('[Ads] UMP consent request error:', consentError);
       }
 
-      // 2. Request App Tracking Transparency permission (Required by Apple on iOS)
-      if (Platform.OS === 'ios') {
-        try {
-          await requestTrackingPermissionsAsync();
-        } catch (attError) {
-          console.warn('[Ads] ATT permission request failed', attError);
-        }
-      }
-
-      // 3. Verify if consent state allows requesting ads
+      // 2. Verify if consent state allows requesting ads
       try {
         const consentInfo = await AdsConsent.getConsentInfo();
         this.canRequestAds = consentInfo.canRequestAds;
@@ -117,7 +107,7 @@ class AdsService {
         return;
       }
 
-      // 4. Initialize MobileAds SDK
+      // 3. Initialize MobileAds SDK
       await MobileAds().initialize();
       this.isInitialized = true;
 
@@ -125,10 +115,10 @@ class AdsService {
         console.log('[Ads] AdMob initialized successfully. Preloading interstitial...');
       }
 
-      // 5. Notify any subscribers that the service is ready to request/render ads
+      // 4. Notify any subscribers that the service is ready to request/render ads
       this.notifyReady();
 
-      // 6. Preload initial interstitial
+      // 5. Preload initial interstitial
       this.preloadInterstitial();
     } catch (e) {
       console.warn('[Ads] Failed to initialize ads service:', e);
@@ -170,7 +160,9 @@ class AdsService {
     this.isAdLoading = true;
 
     try {
-      const ad = InterstitialAd.createForAdRequest(adUnits.interstitial);
+      const ad = InterstitialAd.createForAdRequest(adUnits.interstitial, {
+        requestNonPersonalizedAdsOnly: true,
+      });
       this.interstitialAd = ad;
 
       const unsubLoaded = ad.addAdEventListener(AdEventType.LOADED, () => {
