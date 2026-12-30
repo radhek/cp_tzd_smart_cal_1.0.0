@@ -929,5 +929,14 @@
   "scan": {
     "title": "Scan & Calculate",
     "offlineBadge": "100% On-Device OCR"
+  },
+  "growth": {
+    "supportTitle": "Support Smart Calculator",
+    "shareApp": "Share App with Friends",
+    "shareAppDesc": "Send the app link on WhatsApp",
+    "rateUs": "Rate Us",
+    "rateUsDesc": "Your review helps others find the app",
+    "shareFooter": "Calculated with Smart Calculator, free app:",
+    "shareAppMessage": "I use Smart Calculator for GST, EMI, loans and udhaar (money owed) tracking. It is free and works offline. Try it:"
   }
 }

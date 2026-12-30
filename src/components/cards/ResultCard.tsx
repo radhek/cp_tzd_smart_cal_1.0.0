@@ -7,6 +7,7 @@ import { CountdownTimer } from './CountdownTimer';
 import { Share2, Sparkles, Briefcase } from 'lucide-react-native';
 import { analyticsService } from '../../services/analytics/AnalyticsService';
 import { isValidCalculationResult } from '../../utils/calculationValidator';
+import { withShareFooter } from '../../services/growth/appLinks';
 
 interface ResultCardProps {
   items: CalculationResultItem[];
@@ -57,7 +58,7 @@ export function ResultCard({
     }
     try {
       const lines = items.map(item => `${t(item.labelKey)}: ${formatValue(item)}`).join('\n');
-      const shareText = `${calculatorTitle ? `${calculatorTitle}\n` : ''}Calculation Result:\n\n${lines}\n\nShared via Smart Calculator`;
+      const shareText = withShareFooter(`${calculatorTitle ? `${calculatorTitle}\n` : ''}Calculation Result:\n\n${lines}`, t);
       await Share.share({ message: shareText });
       if (calculatorId) {
         analyticsService.trackEvent('calculation_shared', { calculator_id: calculatorId });

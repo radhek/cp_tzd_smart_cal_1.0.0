@@ -12,7 +12,10 @@ export type AnalyticsEventName =
   | 'language_changed'
   | 'theme_changed'
   | 'ad_banner_loaded'
-  | 'ad_banner_failed';
+  | 'ad_banner_failed'
+  | 'app_shared'
+  | 'rate_app_clicked'
+  | 'review_prompt_requested';
 
 export interface BaseEventParams {
   [key: string]: string | number | boolean | undefined;

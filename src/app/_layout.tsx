@@ -9,6 +9,7 @@ import { useFonts, NotoSans_400Regular, NotoSans_500Medium, NotoSans_600SemiBold
 
 import { adsService } from '../services/ads/AdsService';
 import { analyticsService } from '../services/analytics/AnalyticsService';
+import { engagementService } from '../services/growth/engagementService';
 
 export default function RootLayout() {
   const { isDarkMode, colors } = useAppTheme();
@@ -25,6 +26,7 @@ export default function RootLayout() {
   useEffect(() => {
     if (hasHydrated) {
       initI18n();
+      engagementService.initialize();
       analyticsService.initialize().then(() => {
         analyticsService.trackEvent('app_open');
       });

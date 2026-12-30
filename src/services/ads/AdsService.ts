@@ -16,6 +16,7 @@ import {
   INTERSTITIAL_RETRY_DELAYS_MS,
   validateAdConfiguration
 } from './adConfig';
+import { engagementService } from '../growth/engagementService';
 
 class AdsService {
   private isInitialized = false;
@@ -254,15 +255,23 @@ class AdsService {
    * 1. Ads enabled and initialized
    * 2. Consent granted (`canRequestAds`)
    * 3. No interstitial currently showing
-   * 4. At least 3 successful calculations completed
-   * 5. Cooldown period (100 seconds) satisfied since last interstitial
-   * 6. Interstitial ad is loaded and ready
+   * 4. User is past the new-user grace period (48h and 10 lifetime calculations)
+   * 5. At least 3 successful calculations completed
+   * 6. Cooldown period (100 seconds) satisfied since last interstitial
+   * 7. Interstitial ad is loaded and ready
    */
   isEligibleForInterstitial(): boolean {
     if (!ADS_ENABLED || !this.isInitialized || !this.canRequestAds) {
       return false;
     }
     if (this.isShowingAd) {
+      return false;
+    }
+    // New users (first 48h and first 10 calculations) never see interstitials.
+    if (engagementService.isInNewUserGracePeriod()) {
+      if (ADS_TEST_MODE) {
+        console.log('[Ads] New-user grace period active. Skipping interstitial.');
+      }
       return false;
     }
     if (this.calculationsSinceLastAd < CALCS_BEFORE_INTERSTITIAL) {
@@ -319,6 +328,10 @@ class AdsService {
    */
   showInterstitial(): boolean {
     return this.showInterstitialIfEligible();
+  }
+
+  isShowingInterstitial(): boolean {
+    return this.isShowingAd;
   }
 
   getCalculationCount(): number {

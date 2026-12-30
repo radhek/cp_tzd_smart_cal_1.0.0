@@ -23,12 +23,16 @@ import {
   X,
   FileText,
   SlidersHorizontal,
-  SunMoon
+  SunMoon,
+  Heart,
+  Share2,
+  Star
 } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HeaderIconBadge } from '../../components/common/HeaderIconBadge';
 import { analyticsService } from '../../services/analytics/AnalyticsService';
 import { adsService } from '../../services/ads/AdsService';
+import { shareApp, openStoreReviewPage, canOpenStoreReviewPage } from '../../services/growth/appLinks';
 
 const THEME_OPTIONS: { id: 'light' | 'dark' | 'system'; labelKey: string }[] = [
   { id: 'system', labelKey: 'settings.system' },
@@ -54,6 +58,7 @@ export default function SettingsScreen() {
 
   const [privacyModalVisible, setPrivacyModalVisible] = useState(false);
   const [isPrivacyOptionsRequired, setIsPrivacyOptionsRequired] = useState(false);
+  const showRateUs = canOpenStoreReviewPage();
 
   React.useEffect(() => {
     adsService.getPrivacyOptionsRequired().then(setIsPrivacyOptionsRequired);
@@ -218,6 +223,63 @@ export default function SettingsScreen() {
                 </TouchableOpacity>
               );
             })}
+          </View>
+        </View>
+
+        {/* Support the App Section */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Heart size={18} color={iconColor} />
+            <Text style={[styles.sectionTitle, { color: colors.textSecondary, fontFamily: typography.fontFamily.semiBold }]}>
+              {t('growth.supportTitle', 'Support Smart Calculator')}
+            </Text>
+          </View>
+
+          <View style={[styles.groupCard, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.xl, ...shadows.sm }]}>
+            <TouchableOpacity
+              activeOpacity={0.7}
+              style={[
+                styles.menuItem,
+                showRateUs && { borderBottomColor: colors.divider, borderBottomWidth: StyleSheet.hairlineWidth },
+              ]}
+              onPress={() => shareApp(t)}
+              accessibilityRole="button"
+            >
+              <View style={styles.menuLeft}>
+                <Share2 size={18} color={iconColor} />
+                <View style={styles.menuTextGroup}>
+                  <Text style={[styles.menuText, { color: colors.text, fontFamily: typography.fontFamily.medium }]}>
+                    {t('growth.shareApp', 'Share App with Friends')}
+                  </Text>
+                  <Text style={[styles.menuSubText, { color: colors.textSecondary, fontFamily: typography.fontFamily.regular }]}>
+                    {t('growth.shareAppDesc', 'Send the app link on WhatsApp')}
+                  </Text>
+                </View>
+              </View>
+              <ChevronRight size={18} color={colors.textDisabled} />
+            </TouchableOpacity>
+
+            {showRateUs && (
+              <TouchableOpacity
+                activeOpacity={0.7}
+                style={styles.menuItem}
+                onPress={openStoreReviewPage}
+                accessibilityRole="button"
+              >
+                <View style={styles.menuLeft}>
+                  <Star size={18} color="#F59E0B" />
+                  <View style={styles.menuTextGroup}>
+                    <Text style={[styles.menuText, { color: colors.text, fontFamily: typography.fontFamily.medium }]}>
+                      {t('growth.rateUs', 'Rate Us')}
+                    </Text>
+                    <Text style={[styles.menuSubText, { color: colors.textSecondary, fontFamily: typography.fontFamily.regular }]}>
+                      {t('growth.rateUsDesc', 'Your review helps others find the app')}
+                    </Text>
+                  </View>
+                </View>
+                <ChevronRight size={18} color={colors.textDisabled} />
+              </TouchableOpacity>
+            )}
           </View>
         </View>
 
@@ -462,6 +524,13 @@ const styles = StyleSheet.create({
   },
   menuText: {
     fontSize: 15,
+  },
+  menuTextGroup: {
+    flexShrink: 1,
+  },
+  menuSubText: {
+    fontSize: 12,
+    marginTop: 2,
   },
   infoRow: {
     flexDirection: 'row',

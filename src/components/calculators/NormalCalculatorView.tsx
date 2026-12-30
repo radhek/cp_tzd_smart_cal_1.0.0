@@ -18,7 +18,7 @@ import { useNormalCalculator } from '../../calculators/dailyLife/useNormalCalcul
 import { formatExpression } from '../../calculators/dailyLife/normalEngine';
 import { useHistoryStore } from '../../store/useHistoryStore';
 import { analyticsService } from '../../services/analytics/AnalyticsService';
-import { adsService } from '../../services/ads/AdsService';
+import { onCalculationSucceeded } from '../../services/growth/onCalculationSucceeded';
 import { GlobalBannerAd } from '../../services/ads/GlobalBannerAd';
 import { SaveToWorkspaceModal } from '../workspace/SaveToWorkspaceModal';
 
@@ -130,7 +130,7 @@ export function NormalCalculatorView({
       });
 
       // 3. Notify AdMob interstitial engine
-      adsService.onCalculationCompleted();
+      onCalculationSucceeded();
     });
   }, [calculate, definition.id, definition.category]);
 

@@ -20,7 +20,8 @@ import { DateInput } from '../inputs/DateInput';
 import { PrimaryButton } from '../buttons/PrimaryButton';
 import { ResultCard } from '../cards/ResultCard';
 import { useHistoryStore } from '../../store/useHistoryStore';
-import { adsService } from '../../services/ads/AdsService';
+import { onCalculationSucceeded } from '../../services/growth/onCalculationSucceeded';
+import { withShareFooter } from '../../services/growth/appLinks';
 import { analyticsService } from '../../services/analytics/AnalyticsService';
 import { GlobalBannerAd } from '../../services/ads/GlobalBannerAd';
 import { CategoryIcon, getCategoryColor } from '../common/CategoryIcon';
@@ -229,7 +230,7 @@ export function CalculatorLayout({
         category: definition.category
       });
       
-      adsService.onCalculationCompleted();
+      onCalculationSucceeded();
     } catch (e) {
       console.warn('[Calculator] Calculation error:', e);
     } finally {
@@ -323,7 +324,7 @@ export function CalculatorLayout({
         return `${t(item.labelKey)}: ${valStr}`;
       }).join('\n');
       
-      const message = `Smart Calculator\n\n${title} Result:\n\n${itemsText}`;
+      const message = withShareFooter(`${title} Result:\n\n${itemsText}`, t);
       
       await Share.share({ message });
       

@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CategoryIcon } from '../../components/common/CategoryIcon';
 import { HeaderIconBadge } from '../../components/common/HeaderIconBadge';
 import { PrimaryButton } from '../../components/buttons/PrimaryButton';
+import { withShareFooter } from '../../services/growth/appLinks';
 
 interface HistoryCardItemProps {
   item: HistoryItem;
@@ -185,7 +186,7 @@ export default function HistoryScreen() {
         return `${t(res.labelKey)}: ${valStr}`;
       }).join('\n');
       
-      const message = `${title} Result:\n\n${itemsText}\n\nShared via Smart Calculator`;
+      const message = withShareFooter(`${title} Result:\n\n${itemsText}`, t);
       await Share.share({ message });
     } catch (e) {
       console.warn('Share error:', e);
